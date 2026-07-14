@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lessons — PyLearn</title>
+  <meta name="description" content="Learn Python step by step: variables, data types, conditionals, loops, functions, and lists.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/lessons.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="lessons.html" class="active">Lessons</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="editor.html">Code Editor</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1>Python Lessons</h1>
+        <p>Pick a level below. Each lesson has a short explanation and a code example.</p>
+
+        <!-- Level tabs: JS (lessons.js) shows/hides the matching section below -->
+        <div class="level-tabs" role="tablist">
+          <button class="level-tab active" data-level="beginner">🟢 Beginner</button>
+          <button class="level-tab" data-level="intermediate">🟡 Intermediate</button>
+          <button class="level-tab" data-level="advanced">🔴 Advanced</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lessons-content">
+      <div class="container">
+
+        <!-- ===== BEGINNER ===== -->
+        <div class="level-panel active" id="beginner" data-level-panel>
+
+          <article class="lesson-card">
+            <h2>1. Variables</h2>
+            <p>A variable is a name you give to a piece of data so you can use it later. In Python you don't
+              need to declare a type — you just assign a value with <code>=</code>.</p>
+            <pre class="code-block"><code data-lang="python"># Creating variables
+name = "Ahmed"
+age = 15
+height = 1.72
+
+print(name)
+print(age)
+print(height)</code></pre>
+          </article>
+
+          <article class="lesson-card">
+            <h2>2. Data Types</h2>
+            <p>Every value in Python has a type. The most common ones are <code>str</code> (text),
+              <code>int</code> (whole numbers), <code>float</code> (decimal numbers), and <code>bool</code>
+              (True/False). Use the built-in <code>type()</code> function to check a variable's type.</p>
+            <pre class="code-block"><code data-lang="python">name = "Ahmed"      # str
+age = 15            # int
+gpa = 3.75          # float
+is_student = True   # bool
+
+print(type(name))
+print(type(age))
+print(type(gpa))
+print(type(is_student))</code></pre>
+          </article>
+
+        </div>
+
+        <!-- ===== INTERMEDIATE ===== -->
+        <div class="level-panel" id="intermediate" data-level-panel>
+
+          <article class="lesson-card">
+            <h2>3. Conditional Statements</h2>
+            <p>Conditionals let your program make decisions. <code>if</code> runs a block only when its
+              condition is true; <code>elif</code> checks another condition; <code>else</code> runs when
+              nothing above matched.</p>
+            <pre class="code-block"><code data-lang="python">age = 15
+
+if age < 13:
+    print("You are a child")
+elif age < 18:
+    print("You are a teenager")
+else:
+    print("You are an adult")</code></pre>
+          </article>
+
+          <article class="lesson-card">
+            <h2>4. Loops</h2>
+            <p>Loops repeat a block of code. A <code>for</code> loop repeats once for every item in a
+              sequence (like <code>range()</code>). A <code>while</code> loop repeats as long as its
+              condition stays true.</p>
+            <pre class="code-block"><code data-lang="python"># for loop
+for i in range(1, 6):
+    print("Count:", i)
+
+# while loop
+n = 3
+while n > 0:
+    print(n)
+    n = n - 1</code></pre>
+          </article>
+
+        </div>
+
+        <!-- ===== ADVANCED ===== -->
+        <div class="level-panel" id="advanced" data-level-panel>
+
+          <article class="lesson-card">
+            <h2>5. Functions</h2>
+            <p>A function is a reusable block of code, defined once with <code>def</code> and called
+              whenever you need it. Functions can accept inputs (parameters) and send back an output
+              with <code>return</code>.</p>
+            <pre class="code-block"><code data-lang="python">def greet(name):
+    return "Hello, " + name + "!"
+
+message = greet("Sara")
+print(message)
+
+def add(a, b):
+    return a + b
+
+print(add(4, 7))</code></pre>
+          </article>
+
+          <article class="lesson-card">
+            <h2>6. Lists</h2>
+            <p>A list stores an ordered collection of items, and you can change it after creating it.
+              Items are accessed by index, starting at <code>0</code>.</p>
+            <pre class="code-block"><code data-lang="python">fruits = ["apple", "banana", "mango"]
+
+print(fruits[0])       # apple
+fruits.append("kiwi")
+print(fruits)
+
+for fruit in fruits:
+    print(fruit)
+
+print(len(fruits))</code></pre>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p><a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/highlighter.js"></script>
+  <script src="js/lessons.js"></script>
+</body>
+</html>

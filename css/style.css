@@ -22,6 +22,17 @@
   --color-success: #2f9e44;
   --color-danger: #e03131;
 
+  /* Colors for the Python code blocks (lessons, exercises, editor).
+     A dark panel makes code visually distinct from the page's light
+     background, like a real code editor. */
+  --code-bg: #1e2a38;
+  --code-text: #e5e9f0;
+  --tok-keyword: #ffd43b;   /* Python yellow */
+  --tok-string: #7ec699;    /* soft green */
+  --tok-comment: #7a8ba6;   /* muted blue-gray */
+  --tok-number: #f7b955;    /* warm orange */
+  --tok-builtin: #6cb6ff;   /* light blue */
+
   --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
 
@@ -251,3 +262,26 @@ main section {
     text-align: center;
   }
 }
+
+/* ---- 7. Code blocks & syntax-highlighting tokens ----
+   Shared by lessons.html, exercises.html and editor.html so all
+   three pages display Python code the exact same way. The token
+   classes (.tok-*) are filled in by js/highlighter.js. */
+.code-block {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  overflow-x: auto;   /* wide lines scroll instead of breaking the page layout */
+  margin-top: 14px;
+  white-space: pre;
+}
+
+.tok-keyword { color: var(--tok-keyword); font-weight: 600; }
+.tok-string  { color: var(--tok-string); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-number  { color: var(--tok-number); }
+.tok-builtin { color: var(--tok-builtin); }

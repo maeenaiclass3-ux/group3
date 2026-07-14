@@ -1,0 +1,56 @@
+/* =========================================================
+   about.css — styles ONLY used on about.html
+   ========================================================= */
+
+.about-content {
+  padding-top: 10px;
+}
+
+.about-block {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 26px 30px;
+  margin-bottom: 20px;
+}
+
+.about-block h2 {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  color: var(--color-primary-dark);
+}
+
+.about-block p {
+  color: var(--color-text-light);
+}
+
+.topic-list {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 20px;
+}
+
+.topic-list li {
+  color: var(--color-text);
+  font-weight: 600;
+  padding-left: 22px;
+  position: relative;
+}
+
+.topic-list li::before {
+  content: "🐍";
+  position: absolute;
+  left: 0;
+  font-size: 0.85em;
+}
+
+@media (max-width: 500px) {
+  .about-block {
+    padding: 20px;
+  }
+
+  .topic-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,90 @@
+/* =========================================================
+   exercises.css — styles ONLY used on exercises.html
+   ========================================================= */
+
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.exercise-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 26px 30px;
+}
+
+.exercise-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.exercise-head h2 {
+  font-size: 1.25rem;
+}
+
+/* Small colored pill showing the difficulty level */
+.level-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.level-badge.beginner {
+  background: rgba(47, 158, 68, 0.12);
+  color: var(--color-success);
+}
+
+.level-badge.intermediate {
+  background: rgba(255, 212, 59, 0.25);
+  color: #8a6d00;
+}
+
+.level-badge.advanced {
+  background: rgba(224, 49, 49, 0.1);
+  color: var(--color-danger);
+}
+
+.exercise-prompt {
+  color: var(--color-text-light);
+  margin-bottom: 16px;
+}
+
+.exercise-prompt code {
+  background: rgba(48, 105, 152, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-primary-dark);
+}
+
+.toggle-solution {
+  font-size: 0.9rem;
+  padding: 8px 20px;
+}
+
+.solution {
+  margin-top: 16px;
+}
+
+/* Utility class toggled by exercises.js to show/hide the solution */
+.hidden {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .exercise-card {
+    padding: 20px;
+  }
+
+  .exercise-head {
+    flex-wrap: wrap;
+  }
+}
