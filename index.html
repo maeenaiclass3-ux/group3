@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Space Wave Dash — Fan Made</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <canvas id="game" width="1000" height="500"></canvas>
+
+  <!-- HUD during play -->
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <button id="pauseBtn" class="iconBtn">❚❚</button>
+      <div id="progressBarWrap"><div id="progressBar"></div></div>
+      <div id="attemptCount">1</div>
+    </div>
+    <div id="levelNameTag"></div>
+  </div>
+
+  <!-- Start screen -->
+  <div id="startScreen" class="screen">
+    <div class="titleWrap">
+      <h1 class="glowTitle" data-i18n="gameTitle">SPACE WAVE DASH</h1>
+      <p class="subtitle" data-i18n="gameSubtitle">a fan-made Geometry Dash wave experience</p>
+    </div>
+    <button id="playBtn" class="bigBtn" data-i18n="playBtn">PLAY</button>
+    <div class="topRightControls">
+      <button id="langBtn" class="pillBtn">EN / عربي</button>
+    </div>
+    <p class="hint" data-i18n="hintStart">Hold (tap / click / space) to fly up. Release to dive down.</p>
+  </div>
+
+  <!-- Level select -->
+  <div id="levelSelect" class="screen hidden">
+    <h2 data-i18n="selectLevel">SELECT LEVEL</h2>
+    <div id="levelGrid"></div>
+    <button id="backToStart" class="pillBtn" data-i18n="back">◀ Back</button>
+  </div>
+
+  <!-- Pause overlay -->
+  <div id="pauseScreen" class="screen hidden">
+    <h2 data-i18n="paused">PAUSED</h2>
+    <button id="resumeBtn" class="bigBtn" data-i18n="resume">RESUME</button>
+    <button id="restartBtn" class="pillBtn" data-i18n="restart">↻ Restart</button>
+    <button id="quitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
+  </div>
+
+  <!-- Death overlay -->
+  <div id="deathScreen" class="screen hidden">
+    <h2 class="deathTitle" data-i18n="crashed">CRASHED!</h2>
+    <p id="deathProgress"></p>
+    <button id="retryBtn" class="bigBtn" data-i18n="retry">RETRY</button>
+    <button id="deathQuitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
+  </div>
+
+  <!-- Level complete overlay -->
+  <div id="winScreen" class="screen hidden">
+    <h2 class="winTitle" data-i18n="levelComplete">LEVEL COMPLETE!</h2>
+    <p id="winAttempts"></p>
+    <div class="winButtons">
+      <button id="nextLevelBtn" class="bigBtn" data-i18n="nextLevel">NEXT LEVEL ▶</button>
+    </div>
+    <button id="winQuitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
+  </div>
+
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
