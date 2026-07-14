@@ -1,77 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Space Wave Dash — Fan Made</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyLearn — Learn Python Programming for Beginners</title>
+  <meta name="description" content="A free, interactive website that teaches Python programming basics through lessons, exercises, and a live code editor.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+
+  <!-- style.css: shared by every page (nav, footer, buttons, variables) -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- home.css: styles only used on this page (hero, feature cards) -->
+  <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
 
-<div id="app">
+  <!-- ===== Header / Navigation (same markup is repeated on every page) ===== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
 
-  <canvas id="game" width="1000" height="500"></canvas>
+      <!-- Hamburger button, only visible on small screens (see style.css media query) -->
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
 
-  <!-- HUD during play -->
-  <div id="hud" class="hidden">
-    <div id="hudTop">
-      <button id="pauseBtn" class="iconBtn">❚❚</button>
-      <div id="progressBarWrap"><div id="progressBar"></div></div>
-      <div id="attemptCount">1</div>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="lessons.html">Lessons</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="editor.html">Code Editor</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
     </div>
-    <div id="levelNameTag"></div>
-  </div>
+  </header>
 
-  <!-- Start screen -->
-  <div id="startScreen" class="screen">
-    <div class="titleWrap">
-      <h1 class="glowTitle" data-i18n="gameTitle">SPACE WAVE DASH</h1>
-      <p class="subtitle" data-i18n="gameSubtitle">a fan-made Geometry Dash wave experience</p>
+  <main>
+    <!-- ===== Hero section: the big catchy intro ===== -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="hero-badge">🐍 100% Free &middot; Beginner Friendly</p>
+        <h1>Learn Python the Fun, Easy Way</h1>
+        <p class="hero-text">
+          PyLearn teaches you programming from scratch with bite-sized lessons,
+          hands-on exercises, and a live code editor — no experience needed,
+          no complicated setup, just you and your first line of code.
+        </p>
+        <a href="lessons.html" class="btn btn-accent hero-btn">Start Learning →</a>
+      </div>
+    </section>
+
+    <!-- ===== Features section: why use this site ===== -->
+    <section class="features">
+      <div class="container">
+        <div class="section-title">
+          <h2>Everything You Need to Get Started</h2>
+          <p>Four simple tools, one learning path.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">📘</div>
+            <h3>Structured Lessons</h3>
+            <p>From variables to functions, organized into Beginner, Intermediate, and Advanced levels.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Practice Exercises</h3>
+            <p>Test what you learned with coding challenges, then check your answer against a sample solution.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💻</div>
+            <h3>Live Code Editor</h3>
+            <p>Type Python code and watch it get colored and formatted with real syntax highlighting.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Beginner Friendly</h3>
+            <p>Clear explanations, simple language, and short examples — built for people writing their first program.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Secondary call-to-action ===== -->
+    <section class="cta">
+      <div class="container cta-inner">
+        <h2>Ready to write your first line of Python?</h2>
+        <a href="lessons.html" class="btn btn-primary">Browse the Lessons</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer (same markup is repeated on every page) ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p>
+        <a href="about.html">About</a> ·
+        <a href="contact.html">Contact</a>
+      </p>
     </div>
-    <button id="playBtn" class="bigBtn" data-i18n="playBtn">PLAY</button>
-    <div class="topRightControls">
-      <button id="langBtn" class="pillBtn">EN / عربي</button>
-    </div>
-    <p class="hint" data-i18n="hintStart">Hold (tap / click / space) to fly up. Release to dive down.</p>
-  </div>
+  </footer>
 
-  <!-- Level select -->
-  <div id="levelSelect" class="screen hidden">
-    <h2 data-i18n="selectLevel">SELECT LEVEL</h2>
-    <div id="levelGrid"></div>
-    <button id="backToStart" class="pillBtn" data-i18n="back">◀ Back</button>
-  </div>
-
-  <!-- Pause overlay -->
-  <div id="pauseScreen" class="screen hidden">
-    <h2 data-i18n="paused">PAUSED</h2>
-    <button id="resumeBtn" class="bigBtn" data-i18n="resume">RESUME</button>
-    <button id="restartBtn" class="pillBtn" data-i18n="restart">↻ Restart</button>
-    <button id="quitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
-  </div>
-
-  <!-- Death overlay -->
-  <div id="deathScreen" class="screen hidden">
-    <h2 class="deathTitle" data-i18n="crashed">CRASHED!</h2>
-    <p id="deathProgress"></p>
-    <button id="retryBtn" class="bigBtn" data-i18n="retry">RETRY</button>
-    <button id="deathQuitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
-  </div>
-
-  <!-- Level complete overlay -->
-  <div id="winScreen" class="screen hidden">
-    <h2 class="winTitle" data-i18n="levelComplete">LEVEL COMPLETE!</h2>
-    <p id="winAttempts"></p>
-    <div class="winButtons">
-      <button id="nextLevelBtn" class="bigBtn" data-i18n="nextLevel">NEXT LEVEL ▶</button>
-    </div>
-    <button id="winQuitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
-  </div>
-
-</div>
-
-<script src="js/i18n.js"></script>
-<script src="js/levels.js"></script>
-<script src="js/game.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
