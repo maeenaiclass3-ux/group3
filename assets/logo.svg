@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Simple two-tone rounded badge in Python's signature blue + yellow -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#306998"/>
+  <path d="M2 40 a16 16 0 0 0 16 16 h28 a16 16 0 0 0 16 -16 v-8 H2 Z" fill="#FFD43B"/>
+  <text x="32" y="30" font-family="Verdana, Geneva, sans-serif" font-size="22" font-weight="bold"
+        fill="#FFFFFF" text-anchor="middle">Py</text>
+  <text x="32" y="50" font-family="Verdana, Geneva, sans-serif" font-size="13" font-weight="bold"
+        fill="#1f2937" text-anchor="middle">L</text>
+</svg>

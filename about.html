@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — PyLearn</title>
+  <meta name="description" content="About the PyLearn project: what it is, who it's for, and how it was built.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="lessons.html">Lessons</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="editor.html">Code Editor</a></li>
+          <li><a href="about.html" class="active">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1>About PyLearn</h1>
+        <p>Why this site exists and how it was put together.</p>
+      </div>
+    </section>
+
+    <section class="about-content">
+      <div class="container">
+
+        <div class="about-block">
+          <h2>🎯 Our Mission</h2>
+          <p>PyLearn is a school project built to make the first steps of programming less intimidating.
+            Instead of a long textbook, it breaks Python down into short lessons, small exercises, and a
+            place to practice writing code — all in one simple website.</p>
+        </div>
+
+        <div class="about-block">
+          <h2>📚 What You'll Learn</h2>
+          <p>The lessons cover the six building blocks every beginner needs before moving on to bigger
+            projects:</p>
+          <ul class="topic-list">
+            <li>Variables</li>
+            <li>Data Types</li>
+            <li>Conditional Statements</li>
+            <li>Loops</li>
+            <li>Functions</li>
+            <li>Lists</li>
+          </ul>
+        </div>
+
+        <div class="about-block">
+          <h2>🛠️ Built With</h2>
+          <p>This entire site is plain <strong>HTML, CSS, and JavaScript</strong> — no frameworks, no
+            build tools, no external libraries. That was a deliberate choice: it keeps the code easy to
+            read, easy to explain, and easy to run anywhere, including offline.</p>
+          <ul class="topic-list">
+            <li>HTML — page structure and content</li>
+            <li>CSS — layout, colors, and responsive design</li>
+            <li>JavaScript — interactivity (tabs, toggles, the live code editor)</li>
+          </ul>
+        </div>
+
+        <div class="about-block">
+          <h2>🙋 Who It's For</h2>
+          <p>Anyone writing their first lines of Python — students, hobbyists, or classmates preparing
+            for the same course this project was made for.</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p><a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

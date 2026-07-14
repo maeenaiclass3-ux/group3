@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — PyLearn</title>
+  <meta name="description" content="Get in touch with the PyLearn project.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/contact.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="lessons.html">Lessons</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="editor.html">Code Editor</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>Questions, feedback, or found a bug in a lesson? Send a message below.</p>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="container contact-container">
+
+        <!-- novalidate: we do our own validation in contact.js so we can
+             show friendly, styled error messages instead of the browser's
+             default popups. -->
+        <form id="contactForm" class="contact-form" novalidate>
+
+          <div class="form-group">
+            <label for="nameInput">Name</label>
+            <input type="text" id="nameInput" name="name" placeholder="Your full name">
+            <span class="error-message" id="nameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="emailInput">Email</label>
+            <input type="email" id="emailInput" name="email" placeholder="you@example.com">
+            <span class="error-message" id="emailError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="messageInput">Message</label>
+            <textarea id="messageInput" name="message" rows="6" placeholder="Write your message here..."></textarea>
+            <span class="error-message" id="messageError"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Send Message</button>
+
+          <!-- Shown by contact.js after a successful "submit" -->
+          <p class="form-success hidden" id="formSuccess">
+            ✅ Thanks! Your message has been received. (This is a static demo form — no data is actually sent anywhere.)
+          </p>
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p><a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

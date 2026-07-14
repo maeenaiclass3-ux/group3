@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Editor — PyLearn</title>
+  <meta name="description" content="A simple Python code editor with live syntax highlighting, right in your browser.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="lessons.html">Lessons</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="editor.html" class="active">Code Editor</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1>Python Code Editor</h1>
+        <p>Type or edit Python code below and watch it get colored automatically, just like a real code
+          editor. This page only <em>displays</em> code with syntax highlighting — it does not run Python,
+          since that would need a server or a Python interpreter in the browser.</p>
+      </div>
+    </section>
+
+    <section class="editor-section">
+      <div class="container">
+
+        <div class="editor-toolbar">
+          <label for="snippetSelect">Load example:</label>
+          <select id="snippetSelect">
+            <option value="hello">Hello World</option>
+            <option value="variables">Variables</option>
+            <option value="conditionals">Conditional Statements</option>
+            <option value="loops">Loops</option>
+            <option value="functions">Functions</option>
+            <option value="lists">Lists</option>
+          </select>
+          <button id="resetBtn" class="btn btn-outline">Reset</button>
+        </div>
+
+        <!-- The editor: a transparent, editable <textarea> sits exactly on top
+             of a read-only <pre> that shows the colored version of the same
+             text. Typing in the textarea updates the <pre> underneath. -->
+        <div class="editor-wrap">
+          <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+          <div class="editor-inner">
+            <pre class="editor-highlight" id="editorHighlight" aria-hidden="true"><code></code></pre>
+            <textarea
+              id="editorInput"
+              class="editor-textarea"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-label="Python code editor"
+            ></textarea>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p><a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/highlighter.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

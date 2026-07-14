@@ -1,0 +1,111 @@
+/* =========================================================
+   lessons.css — styles ONLY used on lessons.html
+   ========================================================= */
+
+.page-intro {
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.page-intro h1 {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+
+.page-intro > .container > p {
+  color: var(--color-text-light);
+  margin-bottom: 30px;
+}
+
+/* ---- Level tab buttons ---- */
+.level-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.level-tab {
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-light);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.level-tab:hover {
+  border-color: var(--color-primary);
+}
+
+.level-tab.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+/* ---- Level panels: only the active one is shown ---- */
+.lessons-content {
+  padding-top: 20px;
+}
+
+.level-panel {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.level-panel.active {
+  display: flex;
+}
+
+/* ---- Individual lesson card ---- */
+.lesson-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 28px 30px;
+}
+
+.lesson-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+  color: var(--color-primary-dark);
+}
+
+.lesson-card p {
+  color: var(--color-text-light);
+  margin-bottom: 4px;
+}
+
+.lesson-card code {
+  background: rgba(48, 105, 152, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-primary-dark);
+}
+
+/* inline <code> inside a highlighted .code-block should NOT get the pill style above */
+.code-block code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .lesson-card {
+    padding: 22px 18px;
+  }
+
+  .level-tab {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 10px 12px;
+  }
+}

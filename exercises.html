@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercises — PyLearn</title>
+  <meta name="description" content="Practice Python with short coding challenges and check your work against a sample solution.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/exercises.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="PyLearn logo">
+        <span>PyLearn</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="lessons.html">Lessons</a></li>
+          <li><a href="exercises.html" class="active">Exercises</a></li>
+          <li><a href="editor.html">Code Editor</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1>Practice Exercises</h1>
+        <p>Try to solve each challenge yourself first, then click "Show Solution" to check your answer.</p>
+      </div>
+    </section>
+
+    <section class="exercises-content">
+      <div class="container exercise-list">
+
+        <!-- ===== Exercise 1: Variables ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>1. Variables</h2>
+            <span class="level-badge beginner">Beginner</span>
+          </div>
+          <p class="exercise-prompt">Create three variables: <code>city</code>, <code>year</code>, and
+            <code>temperature</code>, representing your city, the current year, and today's temperature.
+            Print all three, each on its own line.</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>city = "Cairo"
+year = 2026
+temperature = 31.5
+
+print(city)
+print(year)
+print(temperature)</code></pre>
+        </article>
+
+        <!-- ===== Exercise 2: Data Types ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>2. Data Types</h2>
+            <span class="level-badge beginner">Beginner</span>
+          </div>
+          <p class="exercise-prompt">Store your name (<code>str</code>), your age (<code>int</code>), and
+            whether you like Python (<code>bool</code>) in three variables. Print the type of each one
+            using <code>type()</code>.</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>name = "Lina"
+age = 14
+likes_python = True
+
+print(type(name))
+print(type(age))
+print(type(likes_python))</code></pre>
+        </article>
+
+        <!-- ===== Exercise 3: Conditionals ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>3. Conditional Statements</h2>
+            <span class="level-badge intermediate">Intermediate</span>
+          </div>
+          <p class="exercise-prompt">Given <code>score = 82</code>, print <code>"Pass"</code> if the score
+            is 60 or above, otherwise print <code>"Fail"</code>.</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>score = 82
+
+if score >= 60:
+    print("Pass")
+else:
+    print("Fail")</code></pre>
+        </article>
+
+        <!-- ===== Exercise 4: Loops ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>4. Loops</h2>
+            <span class="level-badge intermediate">Intermediate</span>
+          </div>
+          <p class="exercise-prompt">Use a <code>for</code> loop to print the even numbers from 1 to 10
+            (inclusive).</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>for i in range(1, 11):
+    if i % 2 == 0:
+        print(i)</code></pre>
+        </article>
+
+        <!-- ===== Exercise 5: Functions ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>5. Functions</h2>
+            <span class="level-badge advanced">Advanced</span>
+          </div>
+          <p class="exercise-prompt">Write a function called <code>square</code> that takes a number and
+            returns its square. Call it with the number 6 and print the result.</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>def square(n):
+    return n * n
+
+result = square(6)
+print(result)</code></pre>
+        </article>
+
+        <!-- ===== Exercise 6: Lists ===== -->
+        <article class="exercise-card">
+          <div class="exercise-head">
+            <h2>6. Lists</h2>
+            <span class="level-badge advanced">Advanced</span>
+          </div>
+          <p class="exercise-prompt">Create a list of 5 of your favorite foods. Print the second item, add
+            a new food to the end of the list, then print the full list.</p>
+
+          <button class="btn btn-outline toggle-solution">Show Solution</button>
+          <pre class="code-block solution hidden"><code>foods = ["pizza", "sushi", "falafel", "pasta", "tacos"]
+
+print(foods[1])
+foods.append("mango")
+print(foods)</code></pre>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> PyLearn — A school project made with HTML, CSS &amp; JavaScript.</p>
+      <p><a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/highlighter.js"></script>
+  <script src="js/exercises.js"></script>
+</body>
+</html>
