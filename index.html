@@ -18,6 +18,7 @@
       <button id="pauseBtn" class="iconBtn">❚❚</button>
       <button id="muteBtn" class="iconBtn">🔊</button>
       <div id="progressBarWrap"><div id="progressBar"></div></div>
+      <div id="coinCount" class="hidden">🪙 0</div>
       <div id="attemptCount">1</div>
     </div>
     <div id="levelNameTag"></div>
@@ -46,7 +47,10 @@
       <h1 class="glowTitle" data-i18n="gameTitle">SPACE WAVE DASH</h1>
       <p class="subtitle" data-i18n="gameSubtitle">a fan-made Geometry Dash wave experience</p>
     </div>
-    <button id="playBtn" class="bigBtn" data-i18n="playBtn">PLAY</button>
+    <div class="startButtons">
+      <button id="playBtn" class="bigBtn" data-i18n="playBtn">PLAY</button>
+      <button id="myLevelsBtn" class="pillBtn" data-i18n="myLevels">🛠 My Levels</button>
+    </div>
     <div class="topRightControls">
       <button id="langBtn" class="pillBtn">EN / عربي</button>
     </div>
@@ -58,6 +62,36 @@
     <h2 data-i18n="selectLevel">SELECT LEVEL</h2>
     <div id="levelGrid"></div>
     <button id="backToStart" class="pillBtn" data-i18n="back">◀ Back</button>
+  </div>
+
+  <!-- My Levels (custom) -->
+  <div id="myLevelsScreen" class="screen hidden">
+    <h2 data-i18n="myLevelsTitle">MY LEVELS</h2>
+    <div id="myLevelsList"></div>
+    <div class="myLevelsButtons">
+      <button id="createLevelBtn" class="bigBtn" data-i18n="createNew">+ CREATE NEW</button>
+      <button id="myLevelsBack" class="pillBtn" data-i18n="back">◀ Back</button>
+    </div>
+  </div>
+
+  <!-- Level editor -->
+  <div id="editorScreen" class="hidden">
+    <div class="editorTopBar">
+      <input id="editorNameInput" class="editorNameInput" maxlength="24" />
+      <div class="editorTopBtns">
+        <button id="editorTestBtn" class="pillBtn" data-i18n="testPlay">▶ Test Play</button>
+        <button id="editorSaveBtn" class="pillBtn" data-i18n="save">💾 Save</button>
+        <button id="editorBackBtn" class="pillBtn" data-i18n="back">◀ Back</button>
+      </div>
+    </div>
+    <div class="editorBody">
+      <div class="editorToolbar" id="editorToolbar"></div>
+      <div class="editorCanvasWrap">
+        <canvas id="editorCanvas" width="900" height="440"></canvas>
+        <p class="editorHint" data-i18n="editorHint">Click to place · drag to pan · pick eraser to remove</p>
+      </div>
+      <div class="editorSettings" id="editorSettings"></div>
+    </div>
   </div>
 
   <!-- Pause overlay -->
@@ -92,6 +126,8 @@
 <script src="js/i18n.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/objects.js"></script>
 <script src="js/game.js"></script>
+<script src="js/editor.js"></script>
 </body>
 </html>

@@ -16,22 +16,15 @@ const WALL_PAD = 10; // minimum distance from canvas top/bottom
 
 const LEVEL_HUES = [190, 265, 315, 5, 35, 55, 150, 200, 280, 330];
 
-function buildLevel(index) {
-  // index: 0-9 (level 1..10)
-  const rng = mulberry32(1000 + index * 77);
-  const diff = index / 9; // 0 -> easy, 1 -> hardest
-
-  const gapHeight = lerp(240, 105, diff);
-  const segLenBase = lerp(300, 150, diff);
-  const segLenVariance = 60;
-  const speed = lerp(230, 430, diff);
-  const totalWorldLength = lerp(5200, 9200, diff);
-  const pinchChance = lerp(0.08, 0.42, diff);
-  const pinchFactor = lerp(0.8, 0.5, diff);
-  const centerAmplitude = lerp(70, 170, diff);
+// Shared tube-shape generator, used by both the built-in procedural levels
+// and the level editor's custom levels.
+function generateTubeKeyframes(seed, opts) {
+  const rng = mulberry32(seed);
+  const { gapHeight, segLenBase, totalWorldLength, pinchChance, centerAmplitude } = opts;
+  const segLenVariance = opts.segLenVariance != null ? opts.segLenVariance : 60;
+  const pinchFactor = opts.pinchFactor != null ? opts.pinchFactor : 0.55;
 
   const keyframes = [];
-  // safe start
   keyframes.push({ x: 0, gapCenter: PLAY_HEIGHT / 2, gapHeight });
   keyframes.push({ x: 260, gapCenter: PLAY_HEIGHT / 2, gapHeight });
 
@@ -43,7 +36,6 @@ function buildLevel(index) {
     const segLen = segLenBase + (rng() * 2 - 1) * segLenVariance;
     x += Math.max(90, segLen);
 
-    // alternate direction with occasional repeats for unpredictability
     if (rng() < 0.72) dir *= -1;
 
     let nextCenter = lastCenter + dir * (centerAmplitude * (0.5 + rng() * 0.6));
@@ -60,9 +52,26 @@ function buildLevel(index) {
     lastCenter = nextCenter;
   }
 
-  // safe flat finish
   keyframes.push({ x: totalWorldLength - 300, gapCenter: PLAY_HEIGHT / 2, gapHeight });
   keyframes.push({ x: totalWorldLength, gapCenter: PLAY_HEIGHT / 2, gapHeight });
+  return keyframes;
+}
+
+function buildLevel(index) {
+  // index: 0-9 (level 1..10)
+  const diff = index / 9; // 0 -> easy, 1 -> hardest
+
+  const gapHeight = lerp(240, 105, diff);
+  const segLenBase = lerp(300, 150, diff);
+  const speed = lerp(230, 430, diff);
+  const totalWorldLength = lerp(5200, 9200, diff);
+  const pinchChance = lerp(0.08, 0.42, diff);
+  const pinchFactor = lerp(0.8, 0.5, diff);
+  const centerAmplitude = lerp(70, 170, diff);
+
+  const keyframes = generateTubeKeyframes(1000 + index * 77, {
+    gapHeight, segLenBase, totalWorldLength, pinchChance, pinchFactor, centerAmplitude
+  });
 
   return {
     index,

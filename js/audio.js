@@ -40,6 +40,13 @@ const MusicEngine = (() => {
   }
 
   function configureForLevel(level) {
+    if (level.customBpm != null) {
+      secondsPerBeat = 60 / level.customBpm;
+      rootFreq = ROOTS[Math.floor((level.hue || 0) / 36) % ROOTS.length];
+      scale = SCALES[level.customScale] || SCALES.minor;
+      useHats = true;
+      return;
+    }
     const diff = level.index / 9;
     const bpm = lerp(112, 168, diff);
     secondsPerBeat = 60 / bpm;
@@ -104,6 +111,7 @@ const MusicEngine = (() => {
   }
 
   function start(level) {
+    if (level.musicOn === false) { stop(); return; }
     ensureCtx();
     configureForLevel(level);
     beatIndex = 0;

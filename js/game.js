@@ -5,8 +5,11 @@ const ctx = canvas.getContext('2d');
 const PLAYER_OFFSET = 220; // fixed screen-x of the ship
 const PLAYER_RADIUS = 9;
 
-let state = 'credits'; // credits | start | select | playing | paused | dead | win
+let state = 'credits'; // credits | start | select | myLevels | editing | playing | paused | dead | win
 let currentLevelIndex = 0;
+let activeLevel = null;
+let isCustomLevel = false;
+let testPlayReturnToEditor = false;
 let camera = { x: 0 };
 let player = { y: PLAY_HEIGHT / 2, holding: false };
 let attempts = 1;
@@ -14,6 +17,20 @@ let trail = [];
 let particles = [];
 let lastTime = 0;
 let animFrame = null;
+let levelTime = 0;
+let score = 0;
+let lastCheckpointX = 0;
+let speedMultiplier = 1;
+let speedBoostTimer = 0;
+
+const CUSTOM_KEY = 'fandash_custom_levels_v1';
+function loadCustomLevels() {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []; } catch (e) { return []; }
+}
+function saveCustomLevels(list) {
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+}
+let customLevels = loadCustomLevels();
 
 const PROGRESS_KEY = 'fandash_progress_v1';
 function loadProgress() {
@@ -33,6 +50,7 @@ const screens = {
   credits: document.getElementById('creditsScreen'),
   start: document.getElementById('startScreen'),
   select: document.getElementById('levelSelect'),
+  myLevels: document.getElementById('myLevelsScreen'),
   pause: document.getElementById('pauseScreen'),
   death: document.getElementById('deathScreen'),
   win: document.getElementById('winScreen')
@@ -71,41 +89,137 @@ function buildLevelGrid() {
 
 function onLanguageChanged() {
   if (state === 'select') buildLevelGrid();
+  if (state === 'myLevels') buildMyLevelsList();
+  if (state === 'editing' && typeof refreshEditorLabels === 'function') refreshEditorLabels();
   updateHudLabels();
 }
 
 function updateHudLabels() {
   const tag = document.getElementById('levelNameTag');
-  if (currentLevelIndex != null && I18N[currentLang].levelNames[currentLevelIndex]) {
+  if (isCustomLevel && activeLevel) {
+    tag.textContent = activeLevel.name || '';
+  } else if (currentLevelIndex != null && I18N[currentLang].levelNames[currentLevelIndex]) {
     tag.textContent = `${t('levelWord')} ${currentLevelIndex + 1}: ${I18N[currentLang].levelNames[currentLevelIndex]}`;
   }
 }
 
+function updateCoinHud() {
+  const el = document.getElementById('coinCount');
+  const hasCoins = activeLevel && activeLevel.objects && activeLevel.objects.some(o => o.type === 'coin');
+  if (hasCoins) { el.classList.remove('hidden'); el.textContent = `🪙 ${score}`; }
+  else { el.classList.add('hidden'); }
+}
+
+// ---------- My Levels ----------
+function buildMyLevelsList() {
+  const list = document.getElementById('myLevelsList');
+  list.innerHTML = '';
+  if (!customLevels.length) {
+    const p = document.createElement('p');
+    p.className = 'myLevelEmpty';
+    p.textContent = t('myLevelsEmpty');
+    list.appendChild(p);
+    return;
+  }
+  customLevels.forEach(lvl => {
+    const row = document.createElement('div');
+    row.className = 'myLevelRow';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'myLevelName';
+    nameSpan.textContent = lvl.name || t('defaultLevelName');
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'miniBtn';
+    playBtn.textContent = t('playWord');
+    playBtn.addEventListener('click', () => startCustomLevel(lvl));
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'miniBtn';
+    editBtn.textContent = t('editWord');
+    editBtn.addEventListener('click', () => enterEditor(lvl));
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'miniBtn danger';
+    delBtn.textContent = t('deleteWord');
+    delBtn.addEventListener('click', () => {
+      customLevels = customLevels.filter(l => l.id !== lvl.id);
+      saveCustomLevels(customLevels);
+      buildMyLevelsList();
+    });
+
+    row.append(nameSpan, playBtn, editBtn, delBtn);
+    list.appendChild(row);
+  });
+}
+
 // ---------- Game flow ----------
-function startLevel(index) {
-  currentLevelIndex = index;
+function runtimeFromCustom(cfg) {
+  return {
+    index: -1,
+    name: cfg.name,
+    keyframes: cfg.keyframes,
+    speed: cfg.speed,
+    waveSpeed: cfg.waveSpeed,
+    length: cfg.length,
+    hue: cfg.hue,
+    bgHueShift: cfg.bgHueShift,
+    starDensity: cfg.starDensity,
+    objects: cfg.objects,
+    customBpm: cfg.bpm,
+    customScale: cfg.scale,
+    musicOn: cfg.musicOn
+  };
+}
+
+function beginPlay() {
   camera.x = 0;
   player.y = PLAY_HEIGHT / 2;
   player.holding = false;
   attempts = 1;
   trail = [];
   particles = [];
+  levelTime = 0;
+  score = 0;
+  lastCheckpointX = 0;
+  speedMultiplier = 1;
+  speedBoostTimer = 0;
+  if (activeLevel.objects) activeLevel.objects.forEach(o => { o.hit = false; });
   state = 'playing';
   showOnly('playing');
   updateHudLabels();
+  updateCoinHud();
   document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
   lastTime = performance.now();
   if (animFrame) cancelAnimationFrame(animFrame);
   animFrame = requestAnimationFrame(loop);
-  MusicEngine.start(LEVELS[index]);
+  MusicEngine.start(activeLevel);
+}
+
+function startLevel(index) {
+  currentLevelIndex = index;
+  isCustomLevel = false;
+  activeLevel = LEVELS[index];
+  beginPlay();
+}
+
+function startCustomLevel(cfg) {
+  currentLevelIndex = null;
+  isCustomLevel = true;
+  activeLevel = runtimeFromCustom(cfg);
+  beginPlay();
 }
 
 function resetAttempt() {
-  camera.x = 0;
+  camera.x = lastCheckpointX;
   player.y = PLAY_HEIGHT / 2;
   player.holding = false;
   trail = [];
   particles = [];
+  levelTime = 0;
+  score = 0;
+  speedMultiplier = 1;
+  speedBoostTimer = 0;
+  if (activeLevel.objects) activeLevel.objects.forEach(o => { o.hit = false; });
 }
 
 let deathTime = 0;
@@ -115,8 +229,8 @@ function die() {
   deathTime = performance.now();
   MusicEngine.stop();
   MusicEngine.playCrash();
-  spawnExplosion(PLAYER_OFFSET, player.y, LEVEL_HUES[currentLevelIndex % LEVEL_HUES.length]);
-  const level = LEVELS[currentLevelIndex];
+  spawnExplosion(PLAYER_OFFSET, player.y, activeLevel ? activeLevel.hue : 200);
+  const level = activeLevel;
   const pct = Math.min(100, Math.floor((camera.x / (level.length - 300)) * 100));
   document.getElementById('deathProgress').textContent = `${t('progressLabel')}: ${pct}%`;
   showOnly('death');
@@ -126,23 +240,24 @@ function retryFromDeath() {
   resetAttempt();
   attempts++;
   document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
+  updateCoinHud();
   state = 'playing';
   showOnly('playing');
   lastTime = performance.now();
-  MusicEngine.start(LEVELS[currentLevelIndex]);
+  MusicEngine.start(activeLevel);
 }
 
 function win() {
   state = 'win';
   MusicEngine.stop();
   MusicEngine.playWinJingle();
-  if (currentLevelIndex + 1 >= progress.unlocked) {
+  if (!isCustomLevel && currentLevelIndex + 1 >= progress.unlocked) {
     progress.unlocked = Math.min(10, currentLevelIndex + 2);
     saveProgress(progress);
   }
   document.getElementById('winAttempts').textContent = `${t('attemptLabel')}: ${attempts}`;
   const nextBtn = document.getElementById('nextLevelBtn');
-  nextBtn.style.display = currentLevelIndex < 9 ? 'inline-block' : 'none';
+  nextBtn.style.display = (!isCustomLevel && currentLevelIndex < 9) ? 'inline-block' : 'none';
   showOnly('win');
 }
 
@@ -151,7 +266,9 @@ function setHold(v) {
   if (state === 'playing') player.holding = v;
 }
 const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
+const TYPING_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 window.addEventListener('keydown', e => {
+  if (TYPING_TAGS.has((e.target && e.target.tagName) || '')) return;
   if (e.code === 'Space') { e.preventDefault(); setHold(true); }
   if (e.code === 'Escape' && state === 'playing') togglePause();
   if (state === 'dead' && !e.repeat && !IGNORED_KEYS.has(e.key) && performance.now() - deathTime > 350) {
@@ -224,19 +341,31 @@ document.getElementById('muteBtn').addEventListener('click', () => {
   document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
 });
 document.getElementById('muteBtn').textContent = MusicEngine.isMuted() ? '🔇' : '🔊';
-function quitToMenu() { MusicEngine.stop(); state = 'select'; showOnly('select'); buildLevelGrid(); }
-document.getElementById('restartBtn').addEventListener('click', () => {
-  resetAttempt();
-  attempts++;
-  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
-  state = 'playing'; showOnly('playing'); lastTime = performance.now();
-  MusicEngine.start(LEVELS[currentLevelIndex]);
-});
+
+function quitToMenu() {
+  MusicEngine.stop();
+  if (testPlayReturnToEditor) {
+    testPlayReturnToEditor = false;
+    enterEditor(editingLevel);
+    return;
+  }
+  if (isCustomLevel) { state = 'myLevels'; showOnly('myLevels'); buildMyLevelsList(); }
+  else { state = 'select'; showOnly('select'); buildLevelGrid(); }
+}
+document.getElementById('restartBtn').addEventListener('click', retryFromDeath);
 document.getElementById('quitBtn').addEventListener('click', quitToMenu);
 document.getElementById('retryBtn').addEventListener('click', retryFromDeath);
 document.getElementById('deathQuitBtn').addEventListener('click', quitToMenu);
 document.getElementById('nextLevelBtn').addEventListener('click', () => startLevel(currentLevelIndex + 1));
 document.getElementById('winQuitBtn').addEventListener('click', quitToMenu);
+
+document.getElementById('myLevelsBtn').addEventListener('click', () => {
+  state = 'myLevels'; showOnly('myLevels'); buildMyLevelsList();
+});
+document.getElementById('myLevelsBack').addEventListener('click', () => {
+  state = 'start'; showOnly('start');
+});
+document.getElementById('createLevelBtn').addEventListener('click', () => enterEditor(null));
 
 // ---------- Particles ----------
 function spawnExplosion(x, y, hue) {
@@ -255,13 +384,42 @@ function spawnExplosion(x, y, hue) {
 }
 
 // ---------- Update ----------
+function processLevelObjects(level, playerWorldX) {
+  if (!level.objects || !level.objects.length) return false;
+  for (const obj of level.objects) {
+    const dx = obj.x - playerWorldX;
+    if (Math.abs(dx) > 70) continue;
+    const def = OBJECT_TYPES[obj.type];
+    const eff = effectiveObjectPos(level, obj, levelTime);
+    if (Math.abs(dx) > eff.halfW + PLAYER_RADIUS) continue;
+    const dy = eff.y - player.y;
+    if (Math.abs(dy) > eff.halfH + PLAYER_RADIUS) continue;
+    if (def.hazard) { die(); return true; }
+    if (def.collectible && !obj.hit) { obj.hit = true; score++; updateCoinHud(); }
+    if (def.portal && !obj.hit) {
+      obj.hit = true;
+      speedMultiplier = def.portal === 'boost' ? 1.6 : 0.55;
+      speedBoostTimer = 1.6;
+    }
+    if (def.checkpoint && !obj.hit) { obj.hit = true; lastCheckpointX = obj.x; }
+  }
+  return false;
+}
+
 function update(dt) {
   if (state !== 'playing') {
     updateParticles(dt);
     return;
   }
-  const level = LEVELS[currentLevelIndex];
-  camera.x += level.speed * dt;
+  const level = activeLevel;
+  levelTime += dt;
+
+  if (speedBoostTimer > 0) {
+    speedBoostTimer -= dt;
+    if (speedBoostTimer <= 0) speedMultiplier = 1;
+  }
+
+  camera.x += level.speed * speedMultiplier * dt;
   player.y += (player.holding ? -level.waveSpeed : level.waveSpeed) * dt;
   player.y = clamp(player.y, -40, PLAY_HEIGHT + 40);
 
@@ -276,6 +434,8 @@ function update(dt) {
     die();
     return;
   }
+
+  if (processLevelObjects(level, worldX)) return;
 
   if (worldX >= level.length) {
     win();
@@ -299,20 +459,22 @@ function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // background
-  const level = LEVELS[currentLevelIndex] || LEVELS[0];
+  const level = activeLevel || LEVELS[0];
   const hue = level.hue;
+  const bgShift = level.bgHueShift != null ? level.bgHueShift : 40;
   const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
   grad.addColorStop(0, `hsl(${hue}, 60%, 8%)`);
-  grad.addColorStop(1, `hsl(${(hue + 40) % 360}, 55%, 5%)`);
+  grad.addColorStop(1, `hsl(${(hue + bgShift) % 360}, 55%, 5%)`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  drawStars(hue);
+  drawStars(hue, level.starDensity != null ? level.starDensity : 60);
 
   const pulse = MusicEngine.getBeatPulse();
 
   if (state === 'playing' || state === 'paused' || state === 'dead' || state === 'win') {
     drawTube(level, hue, pulse);
+    drawObjects(level);
     drawTrail(hue);
     if (state === 'playing' || state === 'paused') drawPlayer(hue, pulse);
   }
@@ -325,12 +487,22 @@ function render() {
   }
 }
 
-function drawStars(hue) {
+function drawObjects(level) {
+  if (!level.objects || !level.objects.length) return;
+  for (const obj of level.objects) {
+    if (obj.x < camera.x - 60 || obj.x > camera.x + canvas.width + 60) continue;
+    const eff = effectiveObjectPos(level, obj, levelTime);
+    const size = obj.size || OBJECT_TYPES[obj.type].size;
+    drawObjectShape(ctx, obj.type, obj.x - camera.x, eff.y, size, obj.hit, levelTime);
+  }
+}
+
+function drawStars(hue, density) {
   ctx.save();
   ctx.globalAlpha = 0.5;
   const t = camera.x * 0.15;
   ctx.fillStyle = `hsl(${hue}, 80%, 85%)`;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < density; i++) {
     const sx = (i * 173 - t) % (canvas.width + 40);
     const x = sx < 0 ? sx + canvas.width + 40 : sx;
     const y = (i * 97) % canvas.height;
