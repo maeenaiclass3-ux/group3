@@ -96,6 +96,7 @@ function startLevel(index) {
   lastTime = performance.now();
   if (animFrame) cancelAnimationFrame(animFrame);
   animFrame = requestAnimationFrame(loop);
+  MusicEngine.start(LEVELS[index]);
 }
 
 function resetAttempt() {
@@ -111,6 +112,8 @@ let deathTime = 0;
 function die() {
   state = 'dead';
   deathTime = performance.now();
+  MusicEngine.stop();
+  MusicEngine.playCrash();
   spawnExplosion(PLAYER_OFFSET, player.y, LEVEL_HUES[currentLevelIndex % LEVEL_HUES.length]);
   const level = LEVELS[currentLevelIndex];
   const pct = Math.min(100, Math.floor((camera.x / (level.length - 300)) * 100));
@@ -125,10 +128,13 @@ function retryFromDeath() {
   state = 'playing';
   showOnly('playing');
   lastTime = performance.now();
+  MusicEngine.start(LEVELS[currentLevelIndex]);
 }
 
 function win() {
   state = 'win';
+  MusicEngine.stop();
+  MusicEngine.playWinJingle();
   if (currentLevelIndex + 1 >= progress.unlocked) {
     progress.unlocked = Math.min(10, currentLevelIndex + 2);
     saveProgress(progress);
@@ -161,8 +167,13 @@ window.addEventListener('touchend', () => setHold(false));
 canvas.addEventListener('touchcancel', () => setHold(false));
 
 function togglePause() {
-  if (state === 'playing') { state = 'paused'; showOnly('pause'); }
-  else if (state === 'paused') { state = 'playing'; showOnly('playing'); lastTime = performance.now(); }
+  if (state === 'playing') {
+    state = 'paused'; showOnly('pause');
+    MusicEngine.pause();
+  } else if (state === 'paused') {
+    state = 'playing'; showOnly('playing'); lastTime = performance.now();
+    MusicEngine.resume();
+  }
 }
 
 // ---------- Buttons ----------
@@ -175,12 +186,24 @@ document.getElementById('backToStart').addEventListener('click', () => {
 document.getElementById('langBtn').addEventListener('click', toggleLanguage);
 document.getElementById('pauseBtn').addEventListener('click', togglePause);
 document.getElementById('resumeBtn').addEventListener('click', togglePause);
-document.getElementById('restartBtn').addEventListener('click', () => { resetAttempt(); attempts++; document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`; state = 'playing'; showOnly('playing'); lastTime = performance.now(); });
-document.getElementById('quitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
+document.getElementById('muteBtn').addEventListener('click', () => {
+  const m = MusicEngine.toggleMuted();
+  document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
+});
+document.getElementById('muteBtn').textContent = MusicEngine.isMuted() ? '🔇' : '🔊';
+function quitToMenu() { MusicEngine.stop(); state = 'select'; showOnly('select'); buildLevelGrid(); }
+document.getElementById('restartBtn').addEventListener('click', () => {
+  resetAttempt();
+  attempts++;
+  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
+  state = 'playing'; showOnly('playing'); lastTime = performance.now();
+  MusicEngine.start(LEVELS[currentLevelIndex]);
+});
+document.getElementById('quitBtn').addEventListener('click', quitToMenu);
 document.getElementById('retryBtn').addEventListener('click', retryFromDeath);
-document.getElementById('deathQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
+document.getElementById('deathQuitBtn').addEventListener('click', quitToMenu);
 document.getElementById('nextLevelBtn').addEventListener('click', () => startLevel(currentLevelIndex + 1));
-document.getElementById('winQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
+document.getElementById('winQuitBtn').addEventListener('click', quitToMenu);
 
 // ---------- Particles ----------
 function spawnExplosion(x, y, hue) {
@@ -253,13 +276,20 @@ function render() {
 
   drawStars(hue);
 
+  const pulse = MusicEngine.getBeatPulse();
+
   if (state === 'playing' || state === 'paused' || state === 'dead' || state === 'win') {
-    drawTube(level, hue);
+    drawTube(level, hue, pulse);
     drawTrail(hue);
-    if (state === 'playing' || state === 'paused') drawPlayer(hue);
+    if (state === 'playing' || state === 'paused') drawPlayer(hue, pulse);
   }
 
   drawParticles();
+
+  if (pulse > 0.02) {
+    ctx.fillStyle = `hsla(${hue}, 100%, 70%, ${pulse * 0.05})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 }
 
 function drawStars(hue) {
@@ -276,7 +306,8 @@ function drawStars(hue) {
   ctx.restore();
 }
 
-function drawTube(level, hue) {
+function drawTube(level, hue, pulse) {
+  pulse = pulse || 0;
   const startWorld = camera.x - 20;
   const endWorld = camera.x + canvas.width + 20;
   const step = 12;
@@ -293,7 +324,7 @@ function drawTube(level, hue) {
   ctx.closePath();
   ctx.fillStyle = `hsla(${hue}, 85%, 55%, 0.85)`;
   ctx.shadowColor = `hsl(${hue}, 90%, 60%)`;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 12 + pulse * 16;
   ctx.fill();
 
   ctx.beginPath();
@@ -342,13 +373,14 @@ function drawTrail(hue) {
   }
 }
 
-function drawPlayer(hue) {
+function drawPlayer(hue, pulse) {
+  pulse = pulse || 0;
   ctx.save();
   ctx.translate(PLAYER_OFFSET, player.y);
   const angle = player.holding ? -0.5 : 0.5;
   ctx.rotate(angle);
   ctx.shadowColor = `hsl(${hue}, 100%, 70%)`;
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 18 + pulse * 18;
   ctx.fillStyle = `hsl(${hue}, 100%, 65%)`;
   ctx.beginPath();
   ctx.moveTo(14, 0);
