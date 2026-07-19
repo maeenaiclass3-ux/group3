@@ -106,13 +106,25 @@ function resetAttempt() {
   particles = [];
 }
 
+let deathTime = 0;
+
 function die() {
   state = 'dead';
+  deathTime = performance.now();
   spawnExplosion(PLAYER_OFFSET, player.y, LEVEL_HUES[currentLevelIndex % LEVEL_HUES.length]);
   const level = LEVELS[currentLevelIndex];
   const pct = Math.min(100, Math.floor((camera.x / (level.length - 300)) * 100));
   document.getElementById('deathProgress').textContent = `${t('progressLabel')}: ${pct}%`;
   showOnly('death');
+}
+
+function retryFromDeath() {
+  resetAttempt();
+  attempts++;
+  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
+  state = 'playing';
+  showOnly('playing');
+  lastTime = performance.now();
 }
 
 function win() {
@@ -131,9 +143,13 @@ function win() {
 function setHold(v) {
   if (state === 'playing') player.holding = v;
 }
+const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
 window.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(true); }
   if (e.code === 'Escape' && state === 'playing') togglePause();
+  if (state === 'dead' && !e.repeat && !IGNORED_KEYS.has(e.key) && performance.now() - deathTime > 350) {
+    retryFromDeath();
+  }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(false); }
@@ -161,14 +177,7 @@ document.getElementById('pauseBtn').addEventListener('click', togglePause);
 document.getElementById('resumeBtn').addEventListener('click', togglePause);
 document.getElementById('restartBtn').addEventListener('click', () => { resetAttempt(); attempts++; document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`; state = 'playing'; showOnly('playing'); lastTime = performance.now(); });
 document.getElementById('quitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
-document.getElementById('retryBtn').addEventListener('click', () => {
-  resetAttempt();
-  attempts++;
-  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
-  state = 'playing';
-  showOnly('playing');
-  lastTime = performance.now();
-});
+document.getElementById('retryBtn').addEventListener('click', retryFromDeath);
 document.getElementById('deathQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
 document.getElementById('nextLevelBtn').addEventListener('click', () => startLevel(currentLevelIndex + 1));
 document.getElementById('winQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });

@@ -117,6 +117,18 @@ canvas#game {
 
 #winAttempts, #deathProgress { color: #c3cbee; margin: -6px 0 4px; }
 
+.pressAnyKey {
+  color: #7fe0ff;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin: -6px 0 0;
+  animation: pulseHint 1.4s ease-in-out infinite;
+}
+@keyframes pulseHint {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 #levelGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(90px, 1fr));
@@ -253,6 +265,7 @@ canvas#game {
     <h2 class="deathTitle" data-i18n="crashed">CRASHED!</h2>
     <p id="deathProgress"></p>
     <button id="retryBtn" class="bigBtn" data-i18n="retry">RETRY</button>
+    <p class="pressAnyKey" data-i18n="pressAnyKey">Press any key to continue</p>
     <button id="deathQuitBtn" class="pillBtn" data-i18n="quit">Quit to Menu</button>
   </div>
 
@@ -284,6 +297,7 @@ const I18N = {
     quit: "Quit to Menu",
     crashed: "CRASHED!",
     retry: "RETRY",
+    pressAnyKey: "Press any key to continue",
     levelComplete: "LEVEL COMPLETE!",
     nextLevel: "NEXT LEVEL ▶",
     attemptLabel: "Attempt",
@@ -308,6 +322,7 @@ const I18N = {
     quit: "الخروج للقائمة",
     crashed: "لقد تحطمت!",
     retry: "إعادة المحاولة",
+    pressAnyKey: "اضغط أي مفتاح للمتابعة",
     levelComplete: "!اكتمل المستوى",
     nextLevel: "المستوى التالي ◀",
     attemptLabel: "المحاولة",
@@ -551,13 +566,25 @@ function resetAttempt() {
   particles = [];
 }
 
+let deathTime = 0;
+
 function die() {
   state = 'dead';
+  deathTime = performance.now();
   spawnExplosion(PLAYER_OFFSET, player.y, LEVEL_HUES[currentLevelIndex % LEVEL_HUES.length]);
   const level = LEVELS[currentLevelIndex];
   const pct = Math.min(100, Math.floor((camera.x / (level.length - 300)) * 100));
   document.getElementById('deathProgress').textContent = `${t('progressLabel')}: ${pct}%`;
   showOnly('death');
+}
+
+function retryFromDeath() {
+  resetAttempt();
+  attempts++;
+  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
+  state = 'playing';
+  showOnly('playing');
+  lastTime = performance.now();
 }
 
 function win() {
@@ -576,9 +603,13 @@ function win() {
 function setHold(v) {
   if (state === 'playing') player.holding = v;
 }
+const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
 window.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(true); }
   if (e.code === 'Escape' && state === 'playing') togglePause();
+  if (state === 'dead' && !e.repeat && !IGNORED_KEYS.has(e.key) && performance.now() - deathTime > 350) {
+    retryFromDeath();
+  }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(false); }
@@ -606,14 +637,7 @@ document.getElementById('pauseBtn').addEventListener('click', togglePause);
 document.getElementById('resumeBtn').addEventListener('click', togglePause);
 document.getElementById('restartBtn').addEventListener('click', () => { resetAttempt(); attempts++; document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`; state = 'playing'; showOnly('playing'); lastTime = performance.now(); });
 document.getElementById('quitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
-document.getElementById('retryBtn').addEventListener('click', () => {
-  resetAttempt();
-  attempts++;
-  document.getElementById('attemptCount').textContent = `${t('attemptLabel')} ${attempts}`;
-  state = 'playing';
-  showOnly('playing');
-  lastTime = performance.now();
-});
+document.getElementById('retryBtn').addEventListener('click', retryFromDeath);
 document.getElementById('deathQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
 document.getElementById('nextLevelBtn').addEventListener('click', () => startLevel(currentLevelIndex + 1));
 document.getElementById('winQuitBtn').addEventListener('click', () => { state = 'select'; showOnly('select'); buildLevelGrid(); });
@@ -821,5 +845,6 @@ render();
 animFrame = requestAnimationFrame(loop);
 
 </script>
+
 </body>
 </html>

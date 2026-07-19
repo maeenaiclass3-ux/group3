@@ -110,6 +110,18 @@ canvas#game {
 
 #winAttempts, #deathProgress { color: #c3cbee; margin: -6px 0 4px; }
 
+.pressAnyKey {
+  color: #7fe0ff;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin: -6px 0 0;
+  animation: pulseHint 1.4s ease-in-out infinite;
+}
+@keyframes pulseHint {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 #levelGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(90px, 1fr));
