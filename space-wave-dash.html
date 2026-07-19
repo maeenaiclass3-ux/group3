@@ -51,6 +51,112 @@ canvas#game {
 
 .titleWrap { margin-bottom: 6px; }
 
+/* ---- Credits intro ---- */
+.creditsInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.creditsEyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #8892b3;
+  opacity: 0;
+  animation: creditsFade 0.6s ease 0.1s forwards;
+}
+.creditsLogoWrap {
+  position: relative;
+  padding: 20px 10px;
+}
+.creditsLogoWrap::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(90, 190, 255, 0.35), transparent 70%);
+  opacity: 0;
+  animation: creditsFade 0.8s ease 0.25s forwards, glowPulse 2.4s ease-in-out 1.1s infinite;
+  z-index: -1;
+}
+.creditsLogo {
+  opacity: 0;
+  animation: creditsFade 0.7s ease 0.3s forwards, titleFlicker 2.6s ease-in-out 1.1s infinite;
+}
+.creditsMadeBy {
+  margin: 8px 0 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #a7b3d9;
+  opacity: 0;
+  animation: creditsFade 0.6s ease 0.95s forwards;
+}
+.creditsNames {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+.creditName {
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #7fe0ff, #ffffff, #6f6bff, #7fe0ff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 22px rgba(120, 190, 255, 0.45);
+  opacity: 0;
+  animation: creditsFade 0.5s ease forwards, shimmer 3s linear infinite;
+}
+.creditsNames > .creditName:nth-child(1) { animation-delay: 1.25s, 1.25s; }
+.creditsNames > .creditAmp { animation-delay: 1.45s; }
+.creditsNames > .creditName:nth-child(3) { animation-delay: 1.6s, 1.6s; }
+.creditAmp {
+  font-size: 18px;
+  color: #5c688f;
+  opacity: 0;
+  animation: creditsFade 0.5s ease forwards;
+}
+.creditsSkip {
+  margin-top: 30px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #7fe0ff;
+  opacity: 0;
+  animation: creditsFade 0.6s ease 2.2s forwards, pulseHint 1.4s ease-in-out 2.2s infinite;
+}
+
+@keyframes creditsFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes titleFlicker {
+  0%, 92%, 100% { text-shadow: 0 0 12px #4fd6ff, 0 0 40px #2d8fff; }
+  94% { text-shadow: 0 0 4px #4fd6ff, 0 0 10px #2d8fff; }
+  96% { text-shadow: 0 0 18px #4fd6ff, 0 0 55px #2d8fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creditsEyebrow, .creditsLogoWrap::before, .creditsLogo, .creditsMadeBy,
+  .creditName, .creditAmp, .creditsSkip {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
 .glowTitle {
   font-size: clamp(28px, 6vw, 56px);
   letter-spacing: 4px;
@@ -233,8 +339,25 @@ canvas#game {
     <div id="levelNameTag"></div>
   </div>
 
+  <!-- Credits intro -->
+  <div id="creditsScreen" class="screen">
+    <div class="creditsInner">
+      <p class="creditsEyebrow" data-i18n="creditsPresents">A FAN-MADE GAME</p>
+      <div class="creditsLogoWrap">
+        <h1 class="glowTitle creditsLogo" data-i18n="gameTitle">SPACE WAVE DASH</h1>
+      </div>
+      <p class="creditsMadeBy" data-i18n="creditsMadeBy">Created by</p>
+      <div class="creditsNames">
+        <span class="creditName">Badr Omar</span>
+        <span class="creditAmp">&amp;</span>
+        <span class="creditName">Abdullah</span>
+      </div>
+      <p class="creditsSkip" data-i18n="creditsSkip">tap / click / press any key to continue</p>
+    </div>
+  </div>
+
   <!-- Start screen -->
-  <div id="startScreen" class="screen">
+  <div id="startScreen" class="screen hidden">
     <div class="titleWrap">
       <h1 class="glowTitle" data-i18n="gameTitle">SPACE WAVE DASH</h1>
       <p class="subtitle" data-i18n="gameSubtitle">a fan-made Geometry Dash wave experience</p>
@@ -286,6 +409,9 @@ canvas#game {
 // ---- Simple bilingual (English / Arabic) text layer ----
 const I18N = {
   en: {
+    creditsPresents: "A FAN-MADE GAME",
+    creditsMadeBy: "Created by",
+    creditsSkip: "tap / click / press any key to continue",
     gameTitle: "SPACE WAVE DASH",
     gameSubtitle: "a fan-made Geometry Dash wave experience",
     playBtn: "PLAY",
@@ -311,6 +437,9 @@ const I18N = {
     ]
   },
   ar: {
+    creditsPresents: "لعبة من صنع المعجبين",
+    creditsMadeBy: "إخراج",
+    creditsSkip: "اضغط أو المس أو اضغط أي مفتاح للمتابعة",
     gameTitle: "سبيس ويف داش",
     gameSubtitle: "لعبة جيوميتري داش من صنع المعجبين بأسلوب الموجة",
     playBtn: "ابدأ اللعب",
@@ -649,7 +778,7 @@ const ctx = canvas.getContext('2d');
 const PLAYER_OFFSET = 220; // fixed screen-x of the ship
 const PLAYER_RADIUS = 9;
 
-let state = 'start'; // start | select | playing | paused | dead | win
+let state = 'credits'; // credits | start | select | playing | paused | dead | win
 let currentLevelIndex = 0;
 let camera = { x: 0 };
 let player = { y: PLAY_HEIGHT / 2, holding: false };
@@ -674,6 +803,7 @@ let progress = loadProgress();
 
 // ---------- Screen management ----------
 const screens = {
+  credits: document.getElementById('creditsScreen'),
   start: document.getElementById('startScreen'),
   select: document.getElementById('levelSelect'),
   pause: document.getElementById('pauseScreen'),
@@ -800,6 +930,9 @@ window.addEventListener('keydown', e => {
   if (state === 'dead' && !e.repeat && !IGNORED_KEYS.has(e.key) && performance.now() - deathTime > 350) {
     retryFromDeath();
   }
+  if (state === 'credits' && !e.repeat && !IGNORED_KEYS.has(e.key)) {
+    leaveCredits();
+  }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(false); }
@@ -819,6 +952,35 @@ function togglePause() {
     MusicEngine.resume();
   }
 }
+
+// ---------- Credits intro ----------
+let creditsTimer = null;
+let creditsFireworkTimers = [];
+
+function fireworkBurst() {
+  const x = 150 + Math.random() * (canvas.width - 300);
+  const y = 100 + Math.random() * (canvas.height - 200);
+  const hue = LEVEL_HUES[Math.floor(Math.random() * LEVEL_HUES.length)];
+  spawnExplosion(x, y, hue);
+}
+
+function startCreditsFireworks() {
+  creditsFireworkTimers = [
+    setTimeout(fireworkBurst, 300),
+    setTimeout(fireworkBurst, 1250),
+    setTimeout(fireworkBurst, 1600),
+    setTimeout(fireworkBurst, 2250)
+  ];
+}
+
+function leaveCredits() {
+  if (state !== 'credits') return;
+  clearTimeout(creditsTimer);
+  creditsFireworkTimers.forEach(clearTimeout);
+  state = 'start';
+  showOnly('start');
+}
+document.getElementById('creditsScreen').addEventListener('click', leaveCredits);
 
 // ---------- Buttons ----------
 document.getElementById('playBtn').addEventListener('click', () => {
@@ -1056,7 +1218,9 @@ function loop(now) {
 
 // ---------- Init ----------
 applyLanguage();
-showOnly('start');
+showOnly('credits');
+startCreditsFireworks();
+creditsTimer = setTimeout(leaveCredits, 3800);
 render();
 animFrame = requestAnimationFrame(loop);
 

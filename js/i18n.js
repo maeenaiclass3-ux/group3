@@ -1,6 +1,9 @@
 // ---- Simple bilingual (English / Arabic) text layer ----
 const I18N = {
   en: {
+    creditsPresents: "A FAN-MADE GAME",
+    creditsMadeBy: "Created by",
+    creditsSkip: "tap / click / press any key to continue",
     gameTitle: "SPACE WAVE DASH",
     gameSubtitle: "a fan-made Geometry Dash wave experience",
     playBtn: "PLAY",
@@ -26,6 +29,9 @@ const I18N = {
     ]
   },
   ar: {
+    creditsPresents: "لعبة من صنع المعجبين",
+    creditsMadeBy: "إخراج",
+    creditsSkip: "اضغط أو المس أو اضغط أي مفتاح للمتابعة",
     gameTitle: "سبيس ويف داش",
     gameSubtitle: "لعبة جيوميتري داش من صنع المعجبين بأسلوب الموجة",
     playBtn: "ابدأ اللعب",

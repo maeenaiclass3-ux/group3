@@ -5,7 +5,7 @@ const ctx = canvas.getContext('2d');
 const PLAYER_OFFSET = 220; // fixed screen-x of the ship
 const PLAYER_RADIUS = 9;
 
-let state = 'start'; // start | select | playing | paused | dead | win
+let state = 'credits'; // credits | start | select | playing | paused | dead | win
 let currentLevelIndex = 0;
 let camera = { x: 0 };
 let player = { y: PLAY_HEIGHT / 2, holding: false };
@@ -30,6 +30,7 @@ let progress = loadProgress();
 
 // ---------- Screen management ----------
 const screens = {
+  credits: document.getElementById('creditsScreen'),
   start: document.getElementById('startScreen'),
   select: document.getElementById('levelSelect'),
   pause: document.getElementById('pauseScreen'),
@@ -156,6 +157,9 @@ window.addEventListener('keydown', e => {
   if (state === 'dead' && !e.repeat && !IGNORED_KEYS.has(e.key) && performance.now() - deathTime > 350) {
     retryFromDeath();
   }
+  if (state === 'credits' && !e.repeat && !IGNORED_KEYS.has(e.key)) {
+    leaveCredits();
+  }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') { e.preventDefault(); setHold(false); }
@@ -175,6 +179,35 @@ function togglePause() {
     MusicEngine.resume();
   }
 }
+
+// ---------- Credits intro ----------
+let creditsTimer = null;
+let creditsFireworkTimers = [];
+
+function fireworkBurst() {
+  const x = 150 + Math.random() * (canvas.width - 300);
+  const y = 100 + Math.random() * (canvas.height - 200);
+  const hue = LEVEL_HUES[Math.floor(Math.random() * LEVEL_HUES.length)];
+  spawnExplosion(x, y, hue);
+}
+
+function startCreditsFireworks() {
+  creditsFireworkTimers = [
+    setTimeout(fireworkBurst, 300),
+    setTimeout(fireworkBurst, 1250),
+    setTimeout(fireworkBurst, 1600),
+    setTimeout(fireworkBurst, 2250)
+  ];
+}
+
+function leaveCredits() {
+  if (state !== 'credits') return;
+  clearTimeout(creditsTimer);
+  creditsFireworkTimers.forEach(clearTimeout);
+  state = 'start';
+  showOnly('start');
+}
+document.getElementById('creditsScreen').addEventListener('click', leaveCredits);
 
 // ---------- Buttons ----------
 document.getElementById('playBtn').addEventListener('click', () => {
@@ -412,6 +445,8 @@ function loop(now) {
 
 // ---------- Init ----------
 applyLanguage();
-showOnly('start');
+showOnly('credits');
+startCreditsFireworks();
+creditsTimer = setTimeout(leaveCredits, 3800);
 render();
 animFrame = requestAnimationFrame(loop);
